@@ -9,7 +9,7 @@ Everything here is synthetic. No real patient data was used.
 Runs used the preview-only `/api/bench` route on Vercel preview builds, `gemini-3-flash-preview`, thinking level LOW. Answer keys were committed before the code they score (`271a7ab` before the evidence check, `96a2066` before the EOB check).
 
 ## 1. Ten text bills (`data/*.txt`, key `bench/answer-key.json`, 25 seeded issues)
-A flag catches an issue when it has the issue's category and cites one of its lines. Flags disputed by the verifier or marked "not found on your bill" are not counted. A counted flag that catches nothing is a false positive.
+A flag catches an issue when it has the issue's category and cites one of its lines. Flags disputed by the verifier or marked "your bill doesn't back this" (the evidence check) are not counted. A counted flag that catches nothing is a false positive.
 
 | run | build | old: caught, counted flags, false positives | new: caught, counted flags, false positives |
 |---|---|---|---|
@@ -18,7 +18,7 @@ A flag catches an issue when it has the issue's category and cites one of its li
 | 3 | 03fb113 | 25/25, 42, 9 | 25/25, 35, 3 |
 | **3 runs** | | **75/75, 120, 23 (19%)** | **74/75, 105, 13 (12%)** |
 
-The new pipeline's one miss (run 1, bill 04) was a duplicate MRI it labelled Upcoding. Most of the drop in false positives comes from the verifier, which now sees the ledger and the evidence check. The evidence check itself marked no flag "not found on your bill" in these runs: on clean, typed bills the model cites real lines. It is there for messy photos and hallucinated lines, which this set does not test.
+The new pipeline's one miss (run 1, bill 04) was a duplicate MRI it labelled Upcoding. Most of the drop in false positives comes from the verifier, which now sees the ledger and the evidence check. The evidence check itself marked no flag in these runs: on clean, typed bills the model cites real lines. It is there for messy photos and hallucinated lines, which this set does not test.
 
 ## 2. Ten bill + EOB pairs (`data/eob/`, key `bench/eob-answer-key.json`, 7 seeded issues)
 Old gets the bill and the EOB pasted together as one document, which is all a patient could do before. An issue is caught when any counted flag or finding cites one of its bill lines; category is ignored, which favours the old pipeline. "Hold-back right" means the patient is told, to the dollar, the amount the bill asks for that the EOB says they do not owe (`bench/eob-expected-amounts.json`; this metric was added after run 1, see below).

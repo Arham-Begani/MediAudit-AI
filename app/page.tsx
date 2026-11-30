@@ -392,9 +392,9 @@ const UI: Record<OutputLanguage, Record<string, string>> = {
     vAdjusted: "adjusted on review",
     vDisputed: "disputed on review",
     evFound: "On your bill",
-    evMissing: "Not found on your bill",
+    evMissing: "Your bill doesn't back this",
     evNote:
-      "Each flag was checked against the lines of your statement. A flag marked “not found on your bill” stays visible but is left out of the estimate. Tap a flag to see its lines.",
+      "Each flag was checked against the lines of your statement. A flag marked “your bill doesn't back this” stays visible but is left out of the estimate. Tap a flag to see its lines.",
     lineWord: "Line",
     reviewNote:
       "Flags with a review badge were re-checked by a second AI pass. This is not professional verification.",
@@ -494,9 +494,9 @@ const UI: Record<OutputLanguage, Record<string, string>> = {
     vAdjusted: "ajustado tras revisión",
     vDisputed: "en disputa tras revisión",
     evFound: "En su factura",
-    evMissing: "No aparece en su factura",
+    evMissing: "Su factura no lo respalda",
     evNote:
-      "Cada alerta se comparó con las líneas de su estado de cuenta. Una alerta marcada “no aparece en su factura” sigue visible, pero no se incluye en el estimado. Toque una alerta para ver sus líneas.",
+      "Cada alerta se comparó con las líneas de su estado de cuenta. Una alerta marcada “su factura no lo respalda” sigue visible, pero no se incluye en el estimado. Toque una alerta para ver sus líneas.",
     lineWord: "Línea",
     reviewNote:
       "Las alertas con una etiqueta de revisión fueron revisadas por una segunda IA. Esto no es una verificación profesional.",
