@@ -132,7 +132,9 @@ export function checkFinding(
   return {
     status: "matched",
     lines: bill,
-    note: `Found on both: bill line${bill.length > 1 ? "s" : ""} ${bill.join(", ")}${eobIds.length ? `, EOB line${eobIds.length > 1 ? "s" : ""} ${eobIds.map((e) => e.slice(1)).join(", ")}` : ", not on the EOB"}.`,
+    note: eobIds.length
+      ? `Found on both: bill line${bill.length > 1 ? "s" : ""} ${bill.join(", ")}, EOB line${eobIds.length > 1 ? "s" : ""} ${eobIds.map((e) => e.slice(1)).join(", ")}.`
+      : `On your bill at line${bill.length > 1 ? "s" : ""} ${bill.join(", ")}, and on no line of the EOB.`,
   };
 }
 
