@@ -69,7 +69,7 @@ The **"Try an oncology bill"** button uses a fictional, masked outpatient infusi
 
 ---
 
-## 🧾 SLAY HACKS update (built 29 November to 7 December 2026)
+## 🧾 SLAY HACKS update (built from 30 November 2026, inside the 7 November to 7 December window)
 
 MediAudit AI existed before SLAY HACKS: everything on `main` up to 31 October 2026 (the vision reader, the audit, the verifier, the reference table, the phone script, the charity-care check, the oncology sample). Two things were built during the event, on the `evidence-check` branch:
 
