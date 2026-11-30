@@ -1,0 +1,201 @@
+// The audit pipeline, shared by /api/audit and the preview-only /api/bench.
+//
+// mode "evidence" (the app, from SLAY HACKS on): the transcript is parsed into a
+//   line ledger, computed facts are added, the model cites ledger ids, every flag
+//   is checked against the ledger, and the verifier sees the check.
+// mode "baseline": the pipeline exactly as it was before SLAY HACKS, kept so the
+//   benchmark can compare the two on the same bills.
+import { finalizeAudit } from "./audit-integrity";
+import { computeFacts, factsBlock } from "./billing-facts";
+import { checkAll } from "./evidence-check";
+import {
+  AUDIT_JSON_SCHEMA_EVIDENCE,
+  EVIDENCE_PROTOCOL,
+  VERIFIER_EVIDENCE_ADDENDUM,
+} from "./evidence-prompt";
+import { GEMINI_MODEL, makeClient, SAFETY_SETTINGS, THINKING_LEVEL } from "./gemini";
+import { ledgerBlock, parseLedger, type LedgerLine } from "./ledger";
+import {
+  AUDIT_JSON_SCHEMA,
+  buildSystemPrompt,
+  buildVerifierPrompt,
+  VERIFIER_JSON_SCHEMA,
+} from "./system-prompt";
+import type {
+  AuditResult,
+  Discrepancy,
+  Household,
+  OutputLanguage,
+  ReadingLevel,
+  VerificationVerdict,
+  VerifierResult,
+} from "./types";
+
+export type AuditMode = "evidence" | "baseline";
+
+export interface AuditInput {
+  region: string;
+  ocrText: string;
+  language: OutputLanguage;
+  readingLevel: ReadingLevel;
+  household: Household | null;
+}
+
+export class AuditError extends Error {
+  constructor(message: string, public status: number) {
+    super(message);
+  }
+}
+
+type Client = ReturnType<typeof makeClient>;
+
+async function verifyDiscrepancies(
+  ai: Client,
+  transcript: string,
+  discrepancies: Discrepancy[],
+  mode: AuditMode,
+  ledger: LedgerLine[],
+  facts: string,
+): Promise<Discrepancy[]> {
+  try {
+    const candidates = discrepancies.map((d, index) => ({
+      index,
+      item: d.item,
+      category: d.category,
+      chargedAmount: d.chargedAmount,
+      benchmarkLow: d.benchmarkLow,
+      benchmarkHigh: d.benchmarkHigh,
+      confidence: d.confidence,
+      rationale: d.rationale,
+      evidence: d.evidence,
+      ...(mode === "evidence"
+        ? { lines: d.lines ?? [], evidenceCheck: d.evidenceCheck?.status ?? "unchecked" }
+        : {}),
+    }));
+
+    const payload = [
+      "[Statement transcript]:",
+      transcript,
+      "",
+      ...(mode === "evidence"
+        ? ["[LINE LEDGER]:", ledgerBlock(ledger), "", "[COMPUTED FACTS]:", facts, ""]
+        : []),
+      "[Candidate flags to re-check]:",
+      JSON.stringify(candidates, null, 2),
+    ].join("\n");
+
+    const res = await ai.models.generateContent({
+      model: GEMINI_MODEL,
+      contents: payload,
+      config: {
+        systemInstruction:
+          buildVerifierPrompt() + (mode === "evidence" ? VERIFIER_EVIDENCE_ADDENDUM : ""),
+        responseMimeType: "application/json",
+        responseSchema: VERIFIER_JSON_SCHEMA,
+        temperature: 0.1,
+        maxOutputTokens: 4096,
+        thinkingConfig: { thinkingLevel: THINKING_LEVEL },
+        safetySettings: SAFETY_SETTINGS,
+      },
+    });
+
+    const text = res.text;
+    if (!text || !text.trim()) return discrepancies;
+
+    const verifier = JSON.parse(text) as VerifierResult;
+    const byIndex = new Map<number, VerificationVerdict>();
+    for (const v of verifier.verdicts ?? []) {
+      if (typeof v?.index === "number") byIndex.set(v.index, v);
+    }
+
+    return discrepancies.map((d, i) => {
+      const v = byIndex.get(i);
+      if (!v) return d;
+      const conf =
+        typeof v.calibratedConfidence === "number"
+          ? Math.max(0, Math.min(100, Math.round(v.calibratedConfidence)))
+          : d.confidence;
+      return {
+        ...d,
+        confidence: conf,
+        verification: { status: v.verdict, critique: v.critique ?? "" },
+      };
+    });
+  } catch {
+    return discrepancies;
+  }
+}
+
+export async function runAudit(
+  apiKey: string,
+  input: AuditInput,
+  mode: AuditMode = "evidence",
+): Promise<AuditResult> {
+  const today = new Date().toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+
+  const ledger = mode === "evidence" ? parseLedger(input.ocrText) : [];
+  const facts = mode === "evidence" ? factsBlock(computeFacts(ledger, input.ocrText)) : "";
+
+  const userPayload = [
+    `[Geographic Context]: ${input.region}`,
+    "",
+    "[Security Status]: Patient identifiers (Name, DOB, SSN, MRN, Account No.) have already been locally masked by the Privacy-First Document Scanner. Do not reconstruct them.",
+    "",
+    "[Raw OCR Input]:",
+    input.ocrText,
+    ...(mode === "evidence"
+      ? ["", "[LINE LEDGER]:", ledgerBlock(ledger), "", "[COMPUTED FACTS]:", facts]
+      : []),
+  ].join("\n");
+
+  const ai = makeClient(apiKey);
+  const response = await ai.models.generateContent({
+    model: GEMINI_MODEL,
+    contents: userPayload,
+    config: {
+      systemInstruction:
+        buildSystemPrompt(today, {
+          language: input.language,
+          readingLevel: input.readingLevel,
+          household: input.household,
+        }) + (mode === "evidence" ? EVIDENCE_PROTOCOL : ""),
+      responseMimeType: "application/json",
+      responseSchema: mode === "evidence" ? AUDIT_JSON_SCHEMA_EVIDENCE : AUDIT_JSON_SCHEMA,
+      temperature: 0.35,
+      maxOutputTokens: 16384,
+      thinkingConfig: { thinkingLevel: THINKING_LEVEL },
+      safetySettings: SAFETY_SETTINGS,
+    },
+  });
+
+  const text = response.text;
+  if (!text || !text.trim()) {
+    throw new AuditError("The model returned no analysis. Please try again in a moment.", 502);
+  }
+
+  let parsed: AuditResult;
+  try {
+    parsed = JSON.parse(text) as AuditResult;
+  } catch {
+    throw new AuditError("The analysis could not be parsed. Please try again.", 502);
+  }
+
+  if (Array.isArray(parsed.discrepancies) && parsed.discrepancies.length > 0) {
+    if (mode === "evidence") parsed.discrepancies = checkAll(parsed.discrepancies, ledger);
+    // Independent second-pass verification (best-effort — never blocks the result).
+    parsed.discrepancies = await verifyDiscrepancies(
+      ai,
+      input.ocrText,
+      parsed.discrepancies,
+      mode,
+      ledger,
+      facts,
+    );
+  }
+
+  return finalizeAudit(parsed, today, input.language);
+}

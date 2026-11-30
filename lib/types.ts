@@ -17,6 +17,18 @@ export interface DecodedLine {
   amount: number;
   /** Human-formatted amount, e.g. "$1,240.00" or "—" when unknown. */
   amountDisplay: string;
+  /** Ledger id of the statement line this decodes (evidence-check pipeline only). */
+  line?: string;
+}
+
+/** Result of checking a flag against the statement's own charge lines. */
+export interface EvidenceCheck {
+  /** matched: cited lines exist and charge the disputed amount. unsupported: they do not. unchecked: no lines could be parsed. */
+  status: "matched" | "unsupported" | "unchecked";
+  /** Ledger ids the flag cites that exist on the statement. */
+  lines: string[];
+  /** One plain-language sentence for the patient. */
+  note: string;
 }
 
 export interface Discrepancy {
@@ -46,6 +58,10 @@ export interface Discrepancy {
     status: VerificationStatus;
     critique: string;
   };
+  /** Ledger ids of the statement lines this flag is about (evidence-check pipeline). */
+  lines?: string[];
+  /** Server-side check of the flag against the statement's own lines. */
+  evidenceCheck?: EvidenceCheck;
 }
 
 export interface RoadmapStep {

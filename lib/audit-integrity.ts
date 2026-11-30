@@ -19,7 +19,7 @@ export function finalizeAudit(
   const discrepancies = result.discrepancies.map((flag) => {
     const charged = cents(flag.chargedAmount);
     const bounds = [cents(flag.benchmarkLow), cents(flag.benchmarkHigh)].sort((a, b) => a - b);
-    if (flag.verification?.status !== "disputed") {
+    if (flag.verification?.status !== "disputed" && flag.evidenceCheck?.status !== "unsupported") {
       low += Math.max(0, charged - bounds[1]);
       high += Math.max(0, charged - bounds[0]);
       if (!Number.isSafeInteger(low) || !Number.isSafeInteger(high)) {
@@ -48,8 +48,8 @@ export function finalizeAudit(
       ...result.safety,
       // A second model is not legal verification or a live pricing source.
       complianceStamp: language === "es"
-        ? `Generado el ${generatedDate}. Las estimaciones provienen de IA y referencias ilustrativas; no se verificaron leyes vigentes ni precios actuales. Confirme los cargos y la cobertura con su proveedor o aseguradora. Los cargos cuestionados por la segunda revisión de IA no se incluyen en el rango estimado.`
-        : `Generated on ${generatedDate}. Estimates use AI and illustrative references; current laws and live prices were not verified. Confirm charges and coverage with your provider or insurer. Flags disputed by the second AI review are excluded from the estimated range.`,
+        ? `Generado el ${generatedDate}. Las estimaciones provienen de IA y referencias ilustrativas; no se verificaron leyes vigentes ni precios actuales. Confirme los cargos y la cobertura con su proveedor o aseguradora. Los cargos cuestionados por la segunda revisión de IA, o que no aparecen en las líneas del estado de cuenta, no se incluyen en el rango estimado.`
+        : `Generated on ${generatedDate}. Estimates use AI and illustrative references; current laws and live prices were not verified. Confirm charges and coverage with your provider or insurer. Flags disputed by the second AI review, or not found on the statement's own lines, are excluded from the estimated range.`,
     },
   };
 }
