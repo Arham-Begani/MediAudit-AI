@@ -1,0 +1,13 @@
+PRAIRIE MUTUAL HEALTH PLAN - EXPLANATION OF BENEFITS
+THIS IS NOT A BILL
+MEMBER: [MASKED]   CLAIM #: [MASKED]   PROVIDER: GARDEN STATE ANESTHESIA ASSOCIATES (OUT-OF-NETWORK)
+DATE OF SERVICE: 05/12/2026
+
+LN  SERVICE  DESCRIPTION                       BILLED   ALLOWED  PLAN PAID   YOU OWE  REMARK
+1   01400    ANESTHESIA KNEE                 2,340.00    520.00     400.00    120.00  NSA-1, PR-2
+
+TOTAL YOU OWE THIS PROVIDER: 120.00
+
+REMARK CODES
+PR-2: Coinsurance. You are responsible for this amount.
+NSA-1: Protected under the federal No Surprises Act. Your cost sharing is based on in-network rates, and an out-of-network provider may not bill you more than the amount shown.

@@ -1,0 +1,16 @@
+PRAIRIE MUTUAL HEALTH PLAN - EXPLANATION OF BENEFITS
+THIS IS NOT A BILL
+MEMBER: [MASKED]   CLAIM #: [MASKED]   PROVIDER: BADGER DIGESTIVE HEALTH (IN-NETWORK)
+DATE OF SERVICE: 02/27/2026
+
+LN  SERVICE  DESCRIPTION                       BILLED   ALLOWED  PLAN PAID   YOU OWE  REMARK
+1   45380    COLONOSCOPY W/ BIOPSY           2,150.00    860.00     688.00    172.00  CO-45, PR-2
+2   88305    PATHOLOGY EXAM                    310.00    120.00      96.00     24.00  CO-45, PR-2
+3   99152    MODERATE SEDATION                 225.00      0.00       0.00      0.00  CO-97
+
+TOTAL YOU OWE THIS PROVIDER: 196.00
+
+REMARK CODES
+PR-2: Coinsurance. You are responsible for this amount.
+CO-45: Charge exceeds the contracted rate. The provider has agreed not to bill you for the difference.
+CO-97: Payment for this service is included in another service on this claim. The provider may not bill you for it.

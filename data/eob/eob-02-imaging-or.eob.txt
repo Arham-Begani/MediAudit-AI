@@ -1,0 +1,14 @@
+PRAIRIE MUTUAL HEALTH PLAN - EXPLANATION OF BENEFITS
+THIS IS NOT A BILL
+MEMBER: [MASKED]   CLAIM #: [MASKED]   PROVIDER: CASCADE IMAGING CENTER (IN-NETWORK)
+DATE OF SERVICE: 02/17/2026
+
+LN  SERVICE  DESCRIPTION                       BILLED   ALLOWED  PLAN PAID   YOU OWE  REMARK
+1   72148    MRI LUMBAR SPINE                2,480.00    515.00     412.00    103.00  CO-45, PR-2
+2   72100    XR LUMBAR SPINE                   310.00     77.00      61.60     15.40  CO-45, PR-2
+
+TOTAL YOU OWE THIS PROVIDER: 118.40
+
+REMARK CODES
+PR-2: Coinsurance. You are responsible for this amount.
+CO-45: Charge exceeds the contracted rate. The provider has agreed not to bill you for the difference.

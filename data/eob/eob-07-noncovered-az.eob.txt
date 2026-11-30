@@ -1,0 +1,17 @@
+PRAIRIE MUTUAL HEALTH PLAN - EXPLANATION OF BENEFITS
+THIS IS NOT A BILL
+MEMBER: [MASKED]   CLAIM #: [MASKED]   PROVIDER: SONORAN DERMATOLOGY (IN-NETWORK)
+DATE OF SERVICE: 03/26/2026
+
+LN  SERVICE  DESCRIPTION                       BILLED   ALLOWED  PLAN PAID   YOU OWE  REMARK
+1   99213    OFFICE VISIT                      180.00    116.00      76.00     40.00  CO-45, PR-3
+2   17110    LESION DESTRUCTION                240.00    115.00      92.00     23.00  CO-45, PR-2
+3   15788    CHEMICAL PEEL                     450.00      0.00       0.00    450.00  PR-204
+
+TOTAL YOU OWE THIS PROVIDER: 513.00
+
+REMARK CODES
+PR-2: Coinsurance. You are responsible for this amount.
+PR-3: Copay. You are responsible for this amount.
+PR-204: This service is not covered by your plan. You are responsible for this amount.
+CO-45: Charge exceeds the contracted rate. The provider has agreed not to bill you for the difference.

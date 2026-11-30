@@ -1,0 +1,14 @@
+PRAIRIE MUTUAL HEALTH PLAN - EXPLANATION OF BENEFITS
+THIS IS NOT A BILL
+MEMBER: [MASKED]   CLAIM #: [MASKED]   PROVIDER: CUMBERLAND REGIONAL HOSPITAL (IN-NETWORK)
+DATE OF SERVICE: 06/02/2026
+
+LN  SERVICE  DESCRIPTION                       BILLED   ALLOWED  PLAN PAID   YOU OWE  REMARK
+1   99284    EMERGENCY VISIT                 1,420.00    650.00     520.00    130.00  CO-45, PR-2
+2   71046    CHEST X-RAY                       290.00     85.00      68.00     17.00  CO-45, PR-2
+
+TOTAL YOU OWE THIS PROVIDER: 147.00
+
+REMARK CODES
+PR-2: Coinsurance. You are responsible for this amount.
+CO-45: Charge exceeds the contracted rate. The provider has agreed not to bill you for the difference.

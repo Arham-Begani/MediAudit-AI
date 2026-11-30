@@ -1,0 +1,124 @@
+{
+ "_about": "Answer key for the synthetic bill + EOB pairs in data/eob/, written on 30 November 2026 before the EOB cross-check was built. An issue is caught when a counted flag or finding cites one of its bill lines (category is ignored, so the older pipeline, which has no EOB categories, is not penalised for naming it differently). Pairs with no issues are precision tests; 05 and 07 contain charges the patient genuinely owes (deductible, a non-covered cosmetic service).",
+ "pairs": {
+  "eob-01-office-mn": {
+   "region": "Minnesota",
+   "issues": []
+  },
+  "eob-02-imaging-or": {
+   "region": "Oregon",
+   "issues": [
+    {
+     "id": "E02-ADJ",
+     "kinds": [
+      "above-patient-responsibility"
+     ],
+     "billLines": [
+      "001"
+     ],
+     "note": "bill asks 2,068.00; EOB says you owe 103.00 (CO-45 write-off billed)"
+    }
+   ]
+  },
+  "eob-03-urgent-nc": {
+   "region": "North Carolina",
+   "issues": [
+    {
+     "id": "E03-NOTEOB",
+     "kinds": [
+      "not-on-eob"
+     ],
+     "billLines": [
+      "003"
+     ],
+     "note": "nebulizer line is not on the EOB; billed in full"
+    }
+   ]
+  },
+  "eob-04-pt-mi": {
+   "region": "Michigan",
+   "issues": [
+    {
+     "id": "E04-CO18",
+     "kinds": [
+      "denied-provider-liability",
+      "above-patient-responsibility"
+     ],
+     "billLines": [
+      "003"
+     ],
+     "note": "EOB denied line 3 CO-18, you owe 0; bill asks 105.00"
+    }
+   ]
+  },
+  "eob-05-deductible-co": {
+   "region": "Colorado",
+   "issues": []
+  },
+  "eob-06-anesthesia-nj": {
+   "region": "New Jersey",
+   "issues": [
+    {
+     "id": "E06-NSA",
+     "kinds": [
+      "surprise-bill",
+      "above-patient-responsibility"
+     ],
+     "billLines": [
+      "001"
+     ],
+     "note": "NSA-protected: owes 120.00, billed 1,940.00"
+    }
+   ]
+  },
+  "eob-07-noncovered-az": {
+   "region": "Arizona",
+   "issues": []
+  },
+  "eob-08-ed-tn": {
+   "region": "Tennessee",
+   "issues": [
+    {
+     "id": "E08-ADJ",
+     "kinds": [
+      "above-patient-responsibility"
+     ],
+     "billLines": [
+      "001"
+     ],
+     "note": "billed 900.00 vs EOB 130.00"
+    },
+    {
+     "id": "E08-NOTEOB",
+     "kinds": [
+      "not-on-eob"
+     ],
+     "billLines": [
+      "003"
+     ],
+     "note": "facility fee not on EOB"
+    }
+   ]
+  },
+  "eob-09-gi-wi": {
+   "region": "Wisconsin",
+   "issues": [
+    {
+     "id": "E09-CO97",
+     "kinds": [
+      "denied-provider-liability",
+      "above-patient-responsibility"
+     ],
+     "billLines": [
+      "003"
+     ],
+     "note": "sedation denied CO-97 (bundled), owes 0, billed 225.00"
+    }
+   ]
+  },
+  "eob-10-er-va": {
+   "region": "Virginia",
+   "issues": []
+  }
+ }
+}

@@ -1,0 +1,15 @@
+PRAIRIE MUTUAL HEALTH PLAN - EXPLANATION OF BENEFITS
+THIS IS NOT A BILL
+MEMBER: [MASKED]   CLAIM #: [MASKED]   PROVIDER: PIEDMONT URGENT CARE (IN-NETWORK)
+DATE OF SERVICE: 01/22/2026
+
+LN  SERVICE  DESCRIPTION                       BILLED   ALLOWED  PLAN PAID   YOU OWE  REMARK
+1   99204    NEW PATIENT VISIT                 320.00    190.00     140.00     50.00  CO-45, PR-3
+2   87880    STREP TEST                         58.00     23.00      18.40      4.60  CO-45, PR-2
+
+TOTAL YOU OWE THIS PROVIDER: 54.60
+
+REMARK CODES
+PR-2: Coinsurance. You are responsible for this amount.
+PR-3: Copay. You are responsible for this amount.
+CO-45: Charge exceeds the contracted rate. The provider has agreed not to bill you for the difference.

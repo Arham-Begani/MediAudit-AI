@@ -1,0 +1,16 @@
+PRAIRIE MUTUAL HEALTH PLAN - EXPLANATION OF BENEFITS
+THIS IS NOT A BILL
+MEMBER: [MASKED]   CLAIM #: [MASKED]   PROVIDER: NORTHFIELD MEDICAL GROUP (IN-NETWORK)
+DATE OF SERVICE: 03/04/2026
+
+LN  SERVICE  DESCRIPTION                       BILLED   ALLOWED  PLAN PAID   YOU OWE  REMARK
+1   99214    OFFICE VISIT                      245.00    158.40     118.40     40.00  CO-45, PR-3
+2   80061    LIPID PANEL                        96.00     36.00      28.80      7.20  CO-45, PR-2
+3   36415    VENIPUNCTURE                       24.00      8.00       6.40      1.60  CO-45, PR-2
+
+TOTAL YOU OWE THIS PROVIDER: 48.80
+
+REMARK CODES
+PR-2: Coinsurance. You are responsible for this amount.
+PR-3: Copay. You are responsible for this amount.
+CO-45: Charge exceeds the contracted rate. The provider has agreed not to bill you for the difference.

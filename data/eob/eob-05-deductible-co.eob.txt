@@ -1,0 +1,15 @@
+PRAIRIE MUTUAL HEALTH PLAN - EXPLANATION OF BENEFITS
+THIS IS NOT A BILL
+MEMBER: [MASKED]   CLAIM #: [MASKED]   PROVIDER: FRONT RANGE ORTHOPEDICS (IN-NETWORK)
+DATE OF SERVICE: 01/08/2026
+
+LN  SERVICE  DESCRIPTION                       BILLED   ALLOWED  PLAN PAID   YOU OWE  REMARK
+1   99203    NEW PATIENT VISIT                 260.00    158.00       0.00    158.00  CO-45, PR-1
+2   73562    XR KNEE                           210.00     82.00       0.00     82.00  CO-45, PR-1
+3   20610    JOINT INJECTION/ASPIRATION        380.00    156.00       0.00    156.00  CO-45, PR-1
+
+TOTAL YOU OWE THIS PROVIDER: 396.00
+
+REMARK CODES
+PR-1: Deductible. You are responsible for this amount.
+CO-45: Charge exceeds the contracted rate. The provider has agreed not to bill you for the difference.
