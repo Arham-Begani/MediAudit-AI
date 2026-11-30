@@ -28,6 +28,7 @@ export async function POST(req: Request) {
 
   const region = (body.region ?? "").trim();
   const ocrText = (body.ocrText ?? "").trim();
+  const eobText = typeof body.eobText === "string" ? body.eobText.trim().slice(0, 60000) : "";
   const language = body.language === "es" ? "es" : "en";
   const readingLevel = body.readingLevel === "simple" ? "simple" : "standard";
   const household =
@@ -47,7 +48,7 @@ export async function POST(req: Request) {
   }
 
   try {
-    const result = await runAudit(apiKey, { region, ocrText, language, readingLevel, household }, "evidence");
+    const result = await runAudit(apiKey, { region, ocrText, language, readingLevel, household, eobText }, "evidence");
     return NextResponse.json(result);
   } catch (err) {
     if (err instanceof AuditError) return jsonError(err.message, err.status);

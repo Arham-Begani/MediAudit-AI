@@ -118,6 +118,8 @@ export interface AuditResult {
   charityCare: CharityCare;
   /** A concise, plain-language trace of how the audit reasoned. */
   reasoning: string;
+  /** The bill checked against the insurer's EOB, when the patient added one. */
+  insurance?: InsuranceCheck;
 }
 
 /** One verdict from the independent second-pass verifier. */
@@ -140,6 +142,8 @@ export interface AuditRequestBody {
   language?: OutputLanguage;
   readingLevel?: ReadingLevel;
   household?: Household | null;
+  /** Transcript of the insurer's Explanation of Benefits for the same visit (optional). */
+  eobText?: string;
 }
 
 /** A user-supplied bill page sent to the vision extractor. */
@@ -168,4 +172,44 @@ export interface ExtractionResult {
   legible: boolean;
   /** Short note on read quality or anything the user should re-check. */
   notes: string;
+}
+
+/** What a bill line looks like set against the insurer's EOB (SLAY HACKS, Dec 2026). */
+export type InsuranceFindingKind =
+  | "above-patient-responsibility"
+  | "not-on-eob"
+  | "denied-provider-liability"
+  | "surprise-bill";
+
+export interface InsuranceFinding {
+  kind: InsuranceFindingKind;
+  /** Ids of the bill lines the finding is about. */
+  billLines: string[];
+  /** Ids of the EOB lines it compares them with (empty for a line that is not on the EOB). */
+  eobLines: string[];
+  /** What the cited bill lines ask the patient to pay. */
+  billAsks: number;
+  /** What the cited EOB lines say the patient owes (0 when the line is not on the EOB). */
+  eobSaysYouOwe: number;
+  /** billAsks minus eobSaysYouOwe, recomputed on the server. */
+  atStake: number;
+  explanation: string;
+  /** Words the patient can use with the billing office. */
+  whatToSay: string;
+  confidence: number;
+  /** Server check that the cited lines exist on both documents and carry these amounts. */
+  evidenceCheck?: EvidenceCheck;
+  verification?: { status: VerificationStatus; critique: string };
+}
+
+export interface InsuranceCheck {
+  /** checked: both documents were read. unreadable: the EOB had no claim lines the server could read. */
+  status: "checked" | "unreadable";
+  summary: string;
+  findings: InsuranceFinding[];
+  /** What the bill asks in total, and what the EOB says the patient owes in total. */
+  billTotal: number;
+  eobTotal: number;
+  /** Sum of atStake over findings that passed both checks. */
+  atStake: number;
 }

@@ -33,8 +33,10 @@ export function checkFlag(flag: Discrepancy, ledger: LedgerLine[]): EvidenceChec
   const amounts = cited.map((l) => cents(l.amount));
   const sum = amounts.reduce((a, b) => a + b, 0);
   const perUnit = cited.map((l) => cents(l.amount / l.units));
+  // On a statement after insurance a flag may dispute the line's charge rather than its balance.
+  const printed = cited.flatMap((l) => (l.amounts ?? []).map(cents));
   const amountOk =
-    amounts.includes(charged) || sum === charged || perUnit.includes(charged) ||
+    amounts.includes(charged) || sum === charged || perUnit.includes(charged) || printed.includes(charged) ||
     // a subset of the cited lines (e.g. the extra copies of a duplicate)
     subsetSums(amounts).has(charged);
   if (!amountOk) {

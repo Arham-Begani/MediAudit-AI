@@ -5,6 +5,9 @@
 //   is checked against the ledger, and the verifier sees the check.
 // mode "baseline": the pipeline exactly as it was before SLAY HACKS, kept so the
 //   benchmark can compare the two on the same bills.
+//
+// When the patient adds their insurer's EOB (evidence mode only), the bill is
+// also checked against it, in parallel with the audit (lib/insurance-check.ts).
 import { finalizeAudit } from "./audit-integrity";
 import { computeFacts, factsBlock } from "./billing-facts";
 import { checkAll } from "./evidence-check";
@@ -13,6 +16,7 @@ import {
   EVIDENCE_PROTOCOL,
   VERIFIER_EVIDENCE_ADDENDUM,
 } from "./evidence-prompt";
+import { runInsuranceCheck } from "./insurance-check";
 import { GEMINI_MODEL, makeClient, SAFETY_SETTINGS, THINKING_LEVEL } from "./gemini";
 import { ledgerBlock, parseLedger, type LedgerLine } from "./ledger";
 import {
@@ -39,6 +43,8 @@ export interface AuditInput {
   language: OutputLanguage;
   readingLevel: ReadingLevel;
   household: Household | null;
+  /** The insurer's EOB for the same visit, when the patient adds one. */
+  eobText?: string;
 }
 
 export class AuditError extends Error {
@@ -153,6 +159,17 @@ export async function runAudit(
   ].join("\n");
 
   const ai = makeClient(apiKey);
+  const eobText = mode === "evidence" ? (input.eobText ?? "").trim() : "";
+  const insurance = eobText
+    ? runInsuranceCheck(apiKey, {
+        billText: input.ocrText,
+        eobText,
+        ledger,
+        region: input.region,
+        language: input.language,
+        readingLevel: input.readingLevel,
+      }).catch(() => undefined)
+    : Promise.resolve(undefined);
   const response = await ai.models.generateContent({
     model: GEMINI_MODEL,
     contents: userPayload,
@@ -197,5 +214,7 @@ export async function runAudit(
     );
   }
 
-  return finalizeAudit(parsed, today, input.language);
+  const result = finalizeAudit(parsed, today, input.language);
+  const checked = await insurance;
+  return checked ? { ...result, insurance: checked } : result;
 }

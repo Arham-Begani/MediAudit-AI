@@ -15,7 +15,10 @@ export interface LedgerLine {
   description: string;
   /** Units from "x5", "x 5", "5 UNITS" or "5 UNITS"; 1 when not stated. */
   units: number;
+  /** The line's last amount: what it charges, or on a statement after insurance, what it asks the patient to pay. */
   amount: number;
+  /** Every amount printed on the line, in order (charge, insurance paid, adjustment, you owe ...). */
+  amounts: number[];
   raw: string;
 }
 
@@ -35,6 +38,15 @@ export function parseLedger(transcript: string): LedgerLine[] {
     const money = raw.match(MONEY_AT_END);
     if (!money || NOT_A_CHARGE.test(raw)) continue;
     let rest = raw.slice(0, money.index).trim();
+    // A statement after insurance prints several amounts per line (charge, paid, adjustment, you owe).
+    const amounts: number[] = [];
+    while (true) {
+      const more = rest.match(/(?:^|\s)\(?-?\$?\s?((?:\d{1,3}(?:,\d{3})+|\d+)\.\d{2})\)?\s*$/);
+      if (!more || more.index === undefined) break;
+      amounts.unshift(Number(more[1].replace(/,/g, "")));
+      rest = rest.slice(0, more.index).trim();
+    }
+    amounts.push(Number(money[1].replace(/,/g, "")));
     let printed: string | null = null;
     const lead = rest.match(LEADING_NUMBER);
     if (lead && rest.slice(lead[0].length).trim()) {
@@ -46,7 +58,7 @@ export function parseLedger(transcript: string): LedgerLine[] {
     const description = (code ? rest.slice(first.length) : rest).replace(/\s{2,}/g, " ").trim();
     const u = description.match(UNITS);
     const units = u ? Number(u[1] ?? u[2]) : 1;
-    rows.push({ code, description, units: units > 0 ? units : 1, amount: Number(money[1].replace(/,/g, "")), raw });
+    rows.push({ code, description, units: units > 0 ? units : 1, amount: amounts[amounts.length - 1], amounts, raw });
     printedIds.push(printed);
   }
   // Use printed line numbers only when every charge line has one and none repeats.
@@ -65,7 +77,11 @@ export function parseLedger(transcript: string): LedgerLine[] {
 export function ledgerBlock(ledger: LedgerLine[]): string {
   if (!ledger.length) return "(No charge lines could be parsed; cite evidence by quoting the statement.)";
   return ledger
-    .map((l) => `[${l.id}] ${l.code ? l.code + " | " : ""}${l.description} | units ${l.units} | $${l.amount.toFixed(2)}`)
+    .map((l) =>
+      `[${l.id}] ${l.code ? l.code + " | " : ""}${l.description} | units ${l.units} | ` +
+      (l.amounts.length > 1
+        ? `amounts in printed order ${l.amounts.map((a) => "$" + a.toFixed(2)).join(" / ")}`
+        : `$${l.amount.toFixed(2)}`))
     .join("\n");
 }
 
