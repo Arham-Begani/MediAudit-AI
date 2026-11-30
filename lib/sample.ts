@@ -60,3 +60,39 @@ ESTIMATED PATIENT RESPONSIBILITY: 1,181.00
 This synthetic example is for demonstrating plain-language billing review.
 Only the care team can advise on treatment. Charges and coverage require
 confirmation with the provider and insurer.`;
+
+// A fictional statement after insurance and the insurer's EOB for the same visit
+// (data/eob/eob-08-ed-tn). The bill asks for a contracted write-off and for a
+// facility fee that never went to insurance.
+export const EOB_SAMPLE_REGION = "Tennessee";
+
+export const EOB_SAMPLE_BILL = `CUMBERLAND REGIONAL HOSPITAL
+PATIENT STATEMENT AFTER INSURANCE  (PAGE 1 OF 1)
+1600 CHURCH ST, NASHVILLE, TN 37203
+PATIENT: [MASKED]   ACCT: [MASKED]   INSURANCE: PRAIRIE MUTUAL PPO (IN-NETWORK)
+DATE OF SERVICE: 06/02/2026
+
+LINE  CODE    DESCRIPTION                             CHARGE  INS PAID    ADJUST   YOU OWE
+001   99284   ER VISIT EM LEVEL 4                   1,420.00    520.00      0.00    900.00
+002   71046   XR CHEST 2 VIEWS                        290.00     68.00    205.00     17.00
+003   0450    EMERGENCY ROOM FACILITY FEE           1,180.00      0.00      0.00  1,180.00
+
+PATIENT BALANCE DUE: 2,097.00
+PLEASE PAY BY THE DUE DATE ON YOUR STATEMENT.
+`;
+
+export const EOB_SAMPLE_EOB = `PRAIRIE MUTUAL HEALTH PLAN - EXPLANATION OF BENEFITS
+THIS IS NOT A BILL
+MEMBER: [MASKED]   CLAIM #: [MASKED]   PROVIDER: CUMBERLAND REGIONAL HOSPITAL (IN-NETWORK)
+DATE OF SERVICE: 06/02/2026
+
+LN  SERVICE  DESCRIPTION                       BILLED   ALLOWED  PLAN PAID   YOU OWE  REMARK
+1   99284    EMERGENCY VISIT                 1,420.00    650.00     520.00    130.00  CO-45, PR-2
+2   71046    CHEST X-RAY                       290.00     85.00      68.00     17.00  CO-45, PR-2
+
+TOTAL YOU OWE THIS PROVIDER: 147.00
+
+REMARK CODES
+PR-2: Coinsurance. You are responsible for this amount.
+CO-45: Charge exceeds the contracted rate. The provider has agreed not to bill you for the difference.
+`;

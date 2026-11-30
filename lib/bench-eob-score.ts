@@ -5,6 +5,7 @@
 // disputed by the verifier and not marked unsupported by the evidence check.
 // Anything counted that catches no issue is a false positive.
 import key from "../bench/eob-answer-key.json";
+import expected from "../bench/eob-expected-amounts.json";
 import type { AuditResult, Discrepancy } from "./types";
 
 interface Issue { id: string; kinds: string[]; billLines: string[] }
@@ -68,6 +69,17 @@ export function scoreEobPair(pair: string, billText: string, result: AuditResult
     insuranceDisputed: all.filter((f) => f.verification?.status === "disputed").length,
     insuranceUnsupported: all.filter((f) => f.evidenceCheck?.status === "unsupported").map((f) => `${f.kind}: ${f.evidenceCheck?.note}`),
     falsePositives,
-    atStake: result.insurance?.atStake ?? null,
+    // The amount the patient is told to hold back: the EOB check's figure when it ran,
+    // otherwise the audit's own overcharge estimate (the only figure the old pipeline gives).
+    expectedHoldBack: (expected as unknown as Record<string, number>)[pair],
+    toldHoldBack: result.insurance ? result.insurance.atStake : [result.overview?.estimatedOverchargeLow ?? 0, result.overview?.estimatedOverchargeHigh ?? 0],
+    auditEstimate: [result.overview?.estimatedOverchargeLow ?? 0, result.overview?.estimatedOverchargeHigh ?? 0],
+    holdBackRight: (() => {
+      const want = (expected as unknown as Record<string, number>)[pair];
+      const told = result.insurance
+        ? [result.insurance.atStake, result.insurance.atStake]
+        : [result.overview?.estimatedOverchargeLow ?? 0, result.overview?.estimatedOverchargeHigh ?? 0];
+      return Math.abs(told[0] - want) < 1 && Math.abs(told[1] - want) < 1;
+    })(),
   };
 }

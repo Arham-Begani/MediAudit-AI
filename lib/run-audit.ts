@@ -156,6 +156,13 @@ export async function runAudit(
     ...(mode === "evidence"
       ? ["", "[LINE LEDGER]:", ledgerBlock(ledger), "", "[COMPUTED FACTS]:", facts]
       : []),
+    ...(mode === "evidence" && (input.eobText ?? "").trim()
+      ? [
+          "",
+          "[Insurer's EOB for the same visit]: (context only. The server compares the bill with the EOB in a separate check and shows those results itself, so do not report differences between the two documents as discrepancies. Use the EOB only to understand what was covered and what the patient owes.)",
+          (input.eobText ?? "").trim(),
+        ]
+      : []),
   ].join("\n");
 
   const ai = makeClient(apiKey);

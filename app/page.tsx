@@ -27,12 +27,22 @@ import {
   UploadIcon,
 } from "./components/icons";
 import { ThemeToggle } from "./components/ThemeToggle";
-import { ONCOLOGY_SAMPLE_BILL, ONCOLOGY_SAMPLE_REGION, SAMPLE_BILL, SAMPLE_REGION } from "@/lib/sample";
+import {
+  EOB_SAMPLE_BILL,
+  EOB_SAMPLE_EOB,
+  EOB_SAMPLE_REGION,
+  ONCOLOGY_SAMPLE_BILL,
+  ONCOLOGY_SAMPLE_REGION,
+  SAMPLE_BILL,
+  SAMPLE_REGION,
+} from "@/lib/sample";
 import type {
   AuditResult,
   Discrepancy,
   DecodedLine,
   ExtractionResult,
+  InsuranceCheck,
+  InsuranceFinding,
   OutputLanguage,
   ReadingLevel,
 } from "@/lib/types";
@@ -292,6 +302,24 @@ const STATS = [
 // *content* in the selected language; this dictionary covers the static chrome.
 const UI: Record<OutputLanguage, Record<string, string>> = {
   en: {
+    insTitle: "Bill vs your insurance",
+    insSub: "checked against your EOB",
+    insBillAsks: "Bill asks",
+    insEobOwes: "EOB says you owe",
+    insHold: "Hold back",
+    insHoldFoot: "until the billing office answers",
+    insNone: "Every line matches what your insurer says you owe.",
+    insUnreadable: "The EOB's claim lines couldn't be read, so it wasn't compared.",
+    insBillLine: "Bill line",
+    insEobLine: "EOB line",
+    insNotOnEob: "not on your EOB",
+    insSay: "Say",
+    insDisputed: "A second review doubts this one, so it's left out of the amount to hold back.",
+    insMissing: "Not found on your documents",
+    kind_above: "Billed above what you owe",
+    kind_noteob: "Never sent to insurance",
+    kind_denied: "Denied, provider can't bill you",
+    kind_surprise: "Surprise-billing protection",
     dossier: "Patient Advocacy Dossier",
     lineItems: "LINE ITEMS",
     flagged: "FLAGGED",
@@ -374,6 +402,24 @@ const UI: Record<OutputLanguage, Record<string, string>> = {
     printSave: "Save / Print",
   },
   es: {
+    insTitle: "Factura vs su seguro",
+    insSub: "comparada con su EOB",
+    insBillAsks: "La factura pide",
+    insEobOwes: "La EOB dice que debe",
+    insHold: "No pague aún",
+    insHoldFoot: "hasta que responda la oficina de facturación",
+    insNone: "Cada línea coincide con lo que su aseguradora dice que debe.",
+    insUnreadable: "No se pudieron leer las líneas de la EOB, así que no se comparó.",
+    insBillLine: "Línea de la factura",
+    insEobLine: "Línea de la EOB",
+    insNotOnEob: "no aparece en su EOB",
+    insSay: "Diga",
+    insDisputed: "Una segunda revisión duda de este punto, así que no se suma al monto a retener.",
+    insMissing: "No se encontró en sus documentos",
+    kind_above: "Cobrado por encima de lo que debe",
+    kind_noteob: "Nunca se envió al seguro",
+    kind_denied: "Denegado: el proveedor no puede cobrarle",
+    kind_surprise: "Protección contra facturas sorpresa",
     dossier: "Expediente de defensa del paciente",
     lineItems: "CONCEPTOS",
     flagged: "MARCADOS",
@@ -547,6 +593,9 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null);
   const [stage, setStage] = useState(0);
   const [pastedText, setPastedText] = useState("");
+  const [eobText, setEobText] = useState("");
+  const [showEob, setShowEob] = useState(false);
+  const [eobReading, setEobReading] = useState(false);
   const [language, setLanguage] = useState<OutputLanguage>("en");
   const [readingLevel, setReadingLevel] = useState<ReadingLevel>("standard");
   const [showAssist, setShowAssist] = useState(false);
@@ -602,15 +651,40 @@ export default function Home() {
     setFiles((prev) => prev.filter((f) => f.id !== id));
   }
 
-  async function runSample(bill = SAMPLE_BILL, region = SAMPLE_REGION) {
+  async function runSample(bill = SAMPLE_BILL, region = SAMPLE_REGION, eob = "") {
     if (busy) return;
     setError(null);
     setResult(null);
     setFiles([]);
     setExtraction(null);
     setRegion(region);
+    setEobText(eob);
+    setShowEob(!!eob);
     setPhase("loading");
-    await doAudit(bill, region);
+    await doAudit(bill, region, eob);
+  }
+
+  // Read a photo or PDF of the insurer's EOB into the EOB box, for the patient to check.
+  async function readEobFile(list: FileList | null) {
+    const file = list?.[0];
+    if (!file || eobReading) return;
+    setEobReading(true);
+    setError(null);
+    try {
+      const doc = await processFile(file);
+      if (!doc) return;
+      const res = await fetchJSON("/api/extract", {
+        documents: [{ kind: doc.kind, mediaType: doc.mediaType, data: doc.data }],
+      });
+      const { ok, data } = await readJson(res);
+      const text = ok && data ? String((data as unknown as ExtractionResult).statementText ?? "") : "";
+      if (text.trim()) setEobText(text);
+      else setError(typeof data?.error === "string" ? data.error : "Couldn't read that EOB. Try a clearer photo, or paste its text.");
+    } catch {
+      setError("Couldn't read that EOB. Try a clearer photo, or paste its text.");
+    } finally {
+      setEobReading(false);
+    }
   }
 
   function reset() {
@@ -658,7 +732,7 @@ export default function Home() {
     }
   }
 
-  async function doAudit(text: string, regionArg: string = region) {
+  async function doAudit(text: string, regionArg: string = region, eobArg: string = eobText) {
     const household =
       householdSize && householdIncome && Number(householdSize) > 0
         ? { size: Number(householdSize), income: Number(householdIncome) }
@@ -670,6 +744,7 @@ export default function Home() {
         language,
         readingLevel,
         household,
+        eobText: eobArg.trim(),
       });
       const { ok, status, data } = await readJson(res);
       if (!ok || !data) {
@@ -790,6 +865,13 @@ export default function Home() {
               disabled={busy}
             >
               Try an oncology bill
+            </button>
+            <button
+              className="btn btn-ghost"
+              onClick={() => runSample(EOB_SAMPLE_BILL, EOB_SAMPLE_REGION, EOB_SAMPLE_EOB)}
+              disabled={busy}
+            >
+              Try a bill with its EOB
             </button>
             <a className="btn btn-ghost" href="#how">
               How it works
@@ -1228,6 +1310,46 @@ export default function Home() {
               />
             </div>
 
+            {/* Insurer's Explanation of Benefits (optional) */}
+            <div className="field">
+              <label htmlFor="eob">
+                Your insurer&apos;s EOB
+                <span className="hint">
+                  — optional; checks the bill against what your insurer says you owe
+                </span>
+              </label>
+              {!showEob ? (
+                <button type="button" className="linkbtn" onClick={() => setShowEob(true)}>
+                  + Add your Explanation of Benefits (optional)
+                </button>
+              ) : (
+                <>
+                  <textarea
+                    id="eob"
+                    value={eobText}
+                    onChange={(e) => setEobText(e.target.value)}
+                    placeholder="Paste the EOB for the same visit, or read a photo of it below…"
+                    rows={5}
+                    style={TEXTAREA}
+                    disabled={busy || eobReading}
+                  />
+                  <label className="linkbtn" style={{ display: "inline-block", marginTop: 8, cursor: "pointer" }}>
+                    {eobReading ? "Reading the EOB…" : "Read a photo or PDF of the EOB"}
+                    <input
+                      type="file"
+                      accept="image/*,application/pdf"
+                      style={{ display: "none" }}
+                      disabled={busy || eobReading}
+                      onChange={(e) => {
+                        void readEobFile(e.target.files);
+                        e.target.value = "";
+                      }}
+                    />
+                  </label>
+                </>
+              )}
+            </div>
+
             {/* Financial assistance (optional) */}
             <div className="field">
               <label>
@@ -1523,6 +1645,7 @@ function Results({
     safety,
     charityCare,
     reasoning,
+    insurance,
   } = data;
   const t = UI[lang];
   const catLabel = CAT[lang];
@@ -1673,6 +1796,8 @@ function Results({
           )}
         </div>
       )}
+
+      {insurance && <InsuranceSection ins={insurance} t={t} />}
 
       {/* PART 1 — decoded ledger */}
       <section className="part">
@@ -2032,5 +2157,84 @@ function Results({
         </button>
       </div>
     </>
+  );
+}
+
+const KIND_LABEL: Record<InsuranceFinding["kind"], string> = {
+  "above-patient-responsibility": "kind_above",
+  "not-on-eob": "kind_noteob",
+  "denied-provider-liability": "kind_denied",
+  "surprise-bill": "kind_surprise",
+};
+
+function InsuranceSection({ ins, t }: { ins: InsuranceCheck; t: Record<string, string> }) {
+  const shown = ins.findings;
+  const counted = (f: InsuranceFinding) =>
+    f.evidenceCheck?.status === "matched" && f.verification?.status !== "disputed";
+  return (
+    <section className="part ins">
+      <div className="part-head">
+        <span className="pn">EOB</span>
+        <h3>{t.insTitle}</h3>
+        <span className="sub">{t.insSub}</span>
+      </div>
+      {ins.status === "unreadable" ? (
+        <div className="protections">
+          <AlertIcon />
+          <span>{t.insUnreadable}</span>
+        </div>
+      ) : (
+        <>
+          <div className="ins-metrics">
+            <div className="metric">
+              <div className="k">{t.insBillAsks}</div>
+              <div className="v">{usdExact(ins.billTotal)}</div>
+            </div>
+            <div className="metric">
+              <div className="k">{t.insEobOwes}</div>
+              <div className="v good">{usdExact(ins.eobTotal)}</div>
+            </div>
+            <div className="metric">
+              <div className="k">{t.insHold}</div>
+              <div className="v accent">{usdExact(ins.atStake)}</div>
+              <div className="foot">{t.insHoldFoot}</div>
+            </div>
+          </div>
+          {ins.summary && <p className="ins-summary">{ins.summary}</p>}
+          {shown.length === 0 ? (
+            <div className="protections">
+              <ShieldIcon />
+              <span>{t.insNone}</span>
+            </div>
+          ) : (
+            <div className="ins-grid">
+              {shown.map((f, i) => (
+                <div className={`ins-card ${counted(f) ? "" : "ins-card--out"}`} key={i}>
+                  <div className="ins-kind">{t[KIND_LABEL[f.kind]]}</div>
+                  <div className="ins-lines">
+                    {t.insBillLine} {f.billLines.join(", ")} ·{" "}
+                    {f.eobLines.length ? `${t.insEobLine} ${f.eobLines.map((e) => e.replace(/^E/i, "")).join(", ")}` : t.insNotOnEob}
+                  </div>
+                  <div className="ins-amounts">
+                    <span>{t.insBillAsks} <b>{usdExact(f.billAsks)}</b></span>
+                    <span>{t.insEobOwes} <b>{usdExact(f.eobSaysYouOwe)}</b></span>
+                  </div>
+                  <p>{f.explanation}</p>
+                  {f.whatToSay && (
+                    <p className="say"><b>{t.insSay}:</b> {f.whatToSay}</p>
+                  )}
+                  {f.evidenceCheck?.status === "unsupported" && (
+                    <div className="ev-miss">{t.insMissing}: {f.evidenceCheck.note}</div>
+                  )}
+                  {f.evidenceCheck?.status === "matched" && f.verification?.status === "disputed" && (
+                    <div className="ev-miss">{t.insDisputed} {f.verification.critique}</div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </>
+      )}
+    </section>
   );
 }

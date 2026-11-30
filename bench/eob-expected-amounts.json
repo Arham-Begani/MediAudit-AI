@@ -1,0 +1,13 @@
+{
+ "_about": "What each pair's bill asks for that the EOB says the patient does not owe, in dollars: the sum of the seeded issues, taken from the notes in eob-answer-key.json (bill YOU OWE minus EOB YOU OWE on each issue's lines; the whole line when it is not on the EOB). Added on 30 November 2026 after the first scored run, because catching a line gave both pipelines nearly equal credit and said nothing about whether the patient is told the right amount to hold back.",
+ "eob-01-office-mn": 0,
+ "eob-02-imaging-or": 1965.00,
+ "eob-03-urgent-nc": 145.00,
+ "eob-04-pt-mi": 105.00,
+ "eob-05-deductible-co": 0,
+ "eob-06-anesthesia-nj": 1820.00,
+ "eob-07-noncovered-az": 0,
+ "eob-08-ed-tn": 1950.00,
+ "eob-09-gi-wi": 225.00,
+ "eob-10-er-va": 0
+}
