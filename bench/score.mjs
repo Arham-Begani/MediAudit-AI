@@ -30,6 +30,7 @@ export function citedLines(flag, lines) {
   const hit = new Set();
   for (const l of lines) {
     if (new RegExp(`(^|[^0-9])${l.line}([^0-9]|$)`).test(lower)) hit.add(l.line);
+    if (/^[A-Z]?\d{4,5}[A-Z]?$/.test(l.code) && l.code.length >= 5 && new RegExp(`(^|[^0-9a-z])${l.code.toLowerCase()}([^0-9a-z]|$)`).test(lower)) hit.add(l.line);
     const dw = words(l.desc);
     if (dw.length && dw.filter((w) => tw.has(w)).length / dw.length >= 0.6) hit.add(l.line);
   }

@@ -2251,3 +2251,28 @@ a.safety-card:hover {
   border-color: var(--pine);
   transform: translateY(-2px);
 }
+
+/* ---- Evidence check (SLAY HACKS, Dec 2026) ---- */
+.ledger-row .lineno {
+  display: inline-block;
+  min-width: 2.6em;
+  margin-right: 8px;
+  color: var(--ink-faint);
+  font-weight: 400;
+}
+.ledger-row.focus {
+  outline: 2px solid var(--clay);
+  outline-offset: -2px;
+}
+.disc--linked {
+  cursor: pointer;
+}
+.disc--unsupported {
+  opacity: 0.62;
+  border-style: dashed;
+}
+.disc .ev-miss {
+  margin: 6px 0 10px;
+  font-size: 0.86rem;
+  color: var(--clay);
+}

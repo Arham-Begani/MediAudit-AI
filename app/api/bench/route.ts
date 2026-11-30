@@ -1,11 +1,14 @@
 // Preview-only benchmark endpoint: runs one synthetic bill from data/ through the
 // audit, in either pipeline, and returns the result. Not served in production.
-//   GET /api/bench?bill=bill-01-er-adult-tx.txt&mode=evidence|baseline
+//   GET /api/bench?bill=bill-01-er-adult-tx.txt&mode=evidence|baseline   one bill, full packet
+//   GET /api/bench?bills=all&mode=evidence|baseline                      every bill, scores only
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { NextResponse } from "next/server";
 import { getGeminiKey, mapGeminiError } from "@/lib/gemini";
+import { scoreOne } from "@/lib/bench-score";
 import { AuditError, runAudit, type AuditMode } from "@/lib/run-audit";
+import key from "@/lib/bench-answer-key.json";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
@@ -24,9 +27,33 @@ export async function GET(req: Request) {
   const url = new URL(req.url);
   const bill = url.searchParams.get("bill") ?? "";
   const mode = (url.searchParams.get("mode") === "baseline" ? "baseline" : "evidence") as AuditMode;
-  if (!BILL.test(bill)) return NextResponse.json({ error: "Unknown bill." }, { status: 400 });
   const apiKey = getGeminiKey();
   if (!apiKey) return NextResponse.json({ error: "No GEMINI_API_KEY on this deployment." }, { status: 503 });
+
+  if (url.searchParams.get("bills")) {
+    const want = url.searchParams.get("bills") as string;
+    const bills = Object.keys(key.bills).filter((b) => want === "all" || want.split(",").some((n) => b.startsWith(`bill-${n}`)));
+    const started = Date.now();
+    const rows = await Promise.all(
+      bills.map(async (b) => {
+        const text = await readFile(path.join(process.cwd(), "data", b), "utf8");
+        const state = b.match(/-([a-z]{2})\.txt$/)?.[1]?.toUpperCase() ?? "";
+        try {
+          const result = await runAudit(
+            apiKey,
+            { region: REGION[state] ?? state, ocrText: text, language: "en", readingLevel: "standard", household: null },
+            mode,
+          );
+          return scoreOne(b, text, result);
+        } catch (err) {
+          return { bill: b, error: err instanceof AuditError ? err.message : mapGeminiError(err).message };
+        }
+      }),
+    );
+    return NextResponse.json({ mode, ms: Date.now() - started, rows });
+  }
+
+  if (!BILL.test(bill)) return NextResponse.json({ error: "Unknown bill." }, { status: 400 });
 
   let ocrText: string;
   try {

@@ -361,6 +361,11 @@ const UI: Record<OutputLanguage, Record<string, string>> = {
     vConfirmed: "supported by AI review",
     vAdjusted: "adjusted on review",
     vDisputed: "disputed on review",
+    evFound: "On your bill",
+    evMissing: "Not found on your bill",
+    evNote:
+      "Each flag was checked against the lines of your statement. A flag marked “not found on your bill” stays visible but is left out of the estimate. Tap a flag to see its lines.",
+    lineWord: "Line",
     reviewNote:
       "Flags with a review badge were re-checked by a second AI pass. This is not professional verification.",
     reasoningTitle: "How the AI reasoned",
@@ -438,6 +443,11 @@ const UI: Record<OutputLanguage, Record<string, string>> = {
     vConfirmed: "respaldado por revisión de IA",
     vAdjusted: "ajustado tras revisión",
     vDisputed: "en disputa tras revisión",
+    evFound: "En su factura",
+    evMissing: "No aparece en su factura",
+    evNote:
+      "Cada alerta se comparó con las líneas de su estado de cuenta. Una alerta marcada “no aparece en su factura” sigue visible, pero no se incluye en el estimado. Toque una alerta para ver sus líneas.",
+    lineWord: "Línea",
     reviewNote:
       "Las alertas con una etiqueta de revisión fueron revisadas por una segunda IA. Esto no es una verificación profesional.",
     reasoningTitle: "Cómo razonó la IA",
@@ -1471,6 +1481,16 @@ export default function Home() {
 /* ============================== RESULTS ============================== */
 
 function isFlaggedLine(line: DecodedLine, discrepancies: Discrepancy[]) {
+  // Evidence-check results: highlight exactly the lines a counted flag cites.
+  if (discrepancies.some((d) => d.evidenceCheck)) {
+    if (!line.line) return false;
+    return discrepancies.some(
+      (d) =>
+        d.evidenceCheck?.status === "matched" &&
+        d.verification?.status !== "disputed" &&
+        d.evidenceCheck.lines.includes(line.line as string),
+    );
+  }
   const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]/g, " ");
   const lineText = norm(`${line.code} ${line.plainEnglish}`);
   return discrepancies.some((d) => {
@@ -1511,6 +1531,7 @@ function Results({
     roadmap.map(() => false),
   );
   const [copied, setCopied] = useState(false);
+  const [focusLines, setFocusLines] = useState<string[]>([]);
   const [copiedReq, setCopiedReq] = useState(false);
 
   const doneCount = checks.filter(Boolean).length;
@@ -1670,9 +1691,15 @@ function Results({
           </div>
           {decodedLines.map((line, i) => {
             const flagged = isFlaggedLine(line, discrepancies);
+            const focused = !!line.line && focusLines.includes(line.line);
             return (
-              <div className={`ledger-row ${flagged ? "flagged" : ""}`} key={i}>
+              <div
+                className={`ledger-row ${flagged ? "flagged" : ""} ${focused ? "focus" : ""}`}
+                key={i}
+                data-line={line.line || undefined}
+              >
                 <div className="code">
+                  {line.line && <span className="lineno">{line.line}</span>}
                   {line.code}
                   {flagged && (
                     <span className="flag-tag">
@@ -1709,6 +1736,13 @@ function Results({
           </div>
         )}
 
+        {discrepancies.some((d) => d.evidenceCheck) && (
+          <div className="fineprint ok">
+            <ShieldIcon />
+            <span>{t.evNote}</span>
+          </div>
+        )}
+
         {discrepancies.some((d) => d.verification) && (
           <div className="fineprint ok">
             <ShieldIcon />
@@ -1730,16 +1764,35 @@ function Results({
               const markerLeft = Math.min((dsc.chargedAmount / domainMax) * 100, 97);
               return (
                 <article
-                  className="disc reveal"
+                  className={`disc reveal ${dsc.evidenceCheck?.status === "unsupported" ? "disc--unsupported" : ""} ${
+                    dsc.evidenceCheck?.lines.length ? "disc--linked" : ""
+                  }`}
                   data-cat={dsc.category}
                   key={i}
                   style={{ animationDelay: `${0.05 + i * 0.07}s` }}
+                  onMouseEnter={() => setFocusLines(dsc.evidenceCheck?.lines ?? [])}
+                  onMouseLeave={() => setFocusLines([])}
+                  onClick={() => {
+                    const ls = dsc.evidenceCheck?.lines ?? [];
+                    setFocusLines(ls);
+                    if (ls[0]) document.querySelector(`[data-line="${ls[0]}"]`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+                  }}
                 >
                   <div>
                     <div className="disc-tags">
                       <span className="cat-badge">
                         <AlertIcon /> {catLabel[dsc.category]}
                       </span>
+                      {dsc.evidenceCheck && dsc.evidenceCheck.status !== "unchecked" && (
+                        <span
+                          className={`tag ${dsc.evidenceCheck.status === "matched" ? "tag--ok" : "tag--high"}`}
+                          title={dsc.evidenceCheck.note}
+                        >
+                          {dsc.evidenceCheck.status === "matched"
+                            ? `✓ ${t.evFound}: ${dsc.evidenceCheck.lines.join(", ")}`
+                            : t.evMissing}
+                        </span>
+                      )}
                       {dsc.severity && (
                         <span className={`tag tag--${dsc.severity}`}>
                           {sevLabel[dsc.severity]}
@@ -1784,6 +1837,9 @@ function Results({
                     </div>
                     <h4>{dsc.item}</h4>
                     <p className="rationale">{dsc.rationale}</p>
+                    {dsc.evidenceCheck?.status === "unsupported" && (
+                      <p className="ev-miss">{dsc.evidenceCheck.note}</p>
+                    )}
                     {dsc.evidence && (
                       <div className="evidence">
                         <span className="lab">{t.onBill}</span>

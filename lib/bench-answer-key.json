@@ -1,0 +1,40 @@
+{
+  "_about": "Machine-readable copy of the ground-truth table in data/README.md (written October 2026, before SLAY HACKS). Each issue lists the bill lines that show it; a flag catches an issue when it has the issue's category and cites at least one of those lines. 'optional' issues are borderline in the README: catching them is not required and flagging them is not a false positive.",
+  "bills": {
+    "bill-01-er-adult-tx.txt": { "region": "TX", "issues": [
+      { "id": "01-U", "category": ["Upcoding"], "lines": ["001"] },
+      { "id": "01-D", "category": ["Duplicate Billing"], "lines": ["002", "003"] },
+      { "id": "01-B", "category": ["Unbundled Supply Fee"], "lines": ["006", "007", "010", "011"] } ] },
+    "bill-02-urgentcare-oh.txt": { "region": "OH", "issues": [
+      { "id": "02-B", "category": ["Unbundled Supply Fee"], "lines": ["006"] } ] },
+    "bill-03-outpatient-surgery-fl.txt": { "region": "FL", "issues": [
+      { "id": "03-D-OR", "category": ["Duplicate Billing"], "lines": ["002", "003"] },
+      { "id": "03-D-REC", "category": ["Duplicate Billing"], "lines": ["005", "006"] },
+      { "id": "03-B", "category": ["Unbundled Supply Fee"], "lines": ["007", "008", "009", "010"] },
+      { "id": "03-U-ANES", "category": ["Upcoding"], "lines": ["004"], "optional": true } ] },
+    "bill-04-mri-imaging-ny.txt": { "region": "NY", "issues": [
+      { "id": "04-D-MRI", "category": ["Duplicate Billing"], "lines": ["001", "002"] },
+      { "id": "04-D-GAD", "category": ["Duplicate Billing"], "lines": ["004", "005"] },
+      { "id": "04-B", "category": ["Unbundled Supply Fee"], "lines": ["007", "008"] } ] },
+    "bill-05-maternity-il.txt": { "region": "IL", "issues": [
+      { "id": "05-D", "category": ["Duplicate Billing"], "lines": ["002", "003"] },
+      { "id": "05-B", "category": ["Unbundled Supply Fee"], "lines": ["008", "009", "010", "011"] } ] },
+    "bill-06-pediatric-er-az.txt": { "region": "AZ", "issues": [
+      { "id": "06-U", "category": ["Upcoding"], "lines": ["001"] },
+      { "id": "06-D-ROOM", "category": ["Duplicate Billing"], "lines": ["002", "003"] },
+      { "id": "06-D-NEB", "category": ["Duplicate Billing"], "lines": ["004", "005"] },
+      { "id": "06-B", "category": ["Unbundled Supply Fee"], "lines": ["008", "009", "010"] } ] },
+    "bill-07-ambulance-er-ga.txt": { "region": "GA", "issues": [
+      { "id": "07-D-BASE", "category": ["Duplicate Billing"], "lines": ["001", "002"] },
+      { "id": "07-D-MILES", "category": ["Duplicate Billing"], "lines": ["003", "004"] },
+      { "id": "07-B", "category": ["Unbundled Supply Fee"], "lines": ["012", "013"] } ] },
+    "bill-08-lab-bloodwork-pa.txt": { "region": "PA", "issues": [
+      { "id": "08-DB", "category": ["Duplicate Billing", "Unbundled Supply Fee"], "lines": ["008", "009"] },
+      { "id": "08-HANDLING", "category": ["Duplicate Billing", "Unbundled Supply Fee", "Upcoding"], "lines": ["010"], "optional": true } ] },
+    "bill-09-physical-therapy-wa.txt": { "region": "WA", "issues": [
+      { "id": "09-U-UNITS", "category": ["Upcoding"], "lines": ["003", "004", "005"] },
+      { "id": "09-D-EVAL", "category": ["Duplicate Billing"], "lines": ["001", "002"] } ] },
+    "bill-10-clean-outpatient-co.txt": { "region": "CO", "issues": [
+      { "id": "10-NOTE", "category": ["Duplicate Billing", "Unbundled Supply Fee", "Upcoding"], "lines": ["006"], "optional": true } ] }
+  }
+}
