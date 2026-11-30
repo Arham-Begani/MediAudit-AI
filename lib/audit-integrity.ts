@@ -19,7 +19,7 @@ export function finalizeAudit(
   const discrepancies = result.discrepancies.map((flag) => {
     const charged = cents(flag.chargedAmount);
     const bounds = [cents(flag.benchmarkLow), cents(flag.benchmarkHigh)].sort((a, b) => a - b);
-    if (flag.verification?.status !== "disputed" && flag.evidenceCheck?.status !== "unsupported") {
+    if (flag.verification?.status !== "disputed" && flag.evidenceCheck?.status !== "unsupported" && !flag.coveredByInsurance) {
       low += Math.max(0, charged - bounds[1]);
       high += Math.max(0, charged - bounds[0]);
       if (!Number.isSafeInteger(low) || !Number.isSafeInteger(high)) {

@@ -52,7 +52,7 @@ export function scoreEobPair(pair: string, billText: string, result: AuditResult
     if (!match.length) falsePositives.push({ source, what });
   };
   const flags = (result.discrepancies ?? []).filter(
-    (f) => f.verification?.status !== "disputed" && f.evidenceCheck?.status !== "unsupported",
+    (f) => f.verification?.status !== "disputed" && f.evidenceCheck?.status !== "unsupported" && !f.coveredByInsurance,
   );
   for (const f of flags) score(citedByText(f, lines), "audit", `${f.category}: ${f.item}`);
   const all = result.insurance?.findings ?? [];

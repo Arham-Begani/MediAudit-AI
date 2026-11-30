@@ -303,6 +303,8 @@ const STATS = [
 const UI: Record<OutputLanguage, Record<string, string>> = {
   en: {
     insTitle: "Bill vs your insurance",
+    insCovered: "Also in Bill vs your insurance",
+    insCoveredNote: "Counted once, in the Bill vs your insurance section, not in this estimate.",
     insSub: "checked against your EOB",
     insBillAsks: "Bill asks",
     insEobOwes: "EOB says you owe",
@@ -403,6 +405,8 @@ const UI: Record<OutputLanguage, Record<string, string>> = {
   },
   es: {
     insTitle: "Factura vs su seguro",
+    insCovered: "También en Factura vs su seguro",
+    insCoveredNote: "Se cuenta una vez, en la sección Factura vs su seguro, no en esta estimación.",
     insSub: "comparada con su EOB",
     insBillAsks: "La factura pide",
     insEobOwes: "La EOB dice que debe",
@@ -1916,6 +1920,11 @@ function Results({
                           {dsc.evidenceCheck.status === "matched"
                             ? `✓ ${t.evFound}: ${dsc.evidenceCheck.lines.join(", ")}`
                             : t.evMissing}
+                        </span>
+                      )}
+                      {dsc.coveredByInsurance && (
+                        <span className="tag tag--muted" title={t.insCoveredNote}>
+                          {t.insCovered}
                         </span>
                       )}
                       {dsc.severity && (

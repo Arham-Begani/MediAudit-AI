@@ -62,6 +62,8 @@ export interface Discrepancy {
   lines?: string[];
   /** Server-side check of the flag against the statement's own lines. */
   evidenceCheck?: EvidenceCheck;
+  /** True when the same bill line is already a finding in the insurance check; left out of the estimate so it is not counted twice. */
+  coveredByInsurance?: boolean;
 }
 
 export interface RoadmapStep {

@@ -221,7 +221,21 @@ export async function runAudit(
     );
   }
 
-  const result = finalizeAudit(parsed, today, input.language);
   const checked = await insurance;
+  if (checked && Array.isArray(parsed.discrepancies)) {
+    // A bill line the insurance check already reports is shown there; keep the audit's
+    // card but leave it out of the estimate so the same dollars are not counted twice.
+    const covered = new Set(
+      checked.findings
+        .filter((f) => f.evidenceCheck?.status === "matched" && f.verification?.status !== "disputed")
+        .flatMap((f) => f.evidenceCheck?.lines ?? []),
+    );
+    parsed.discrepancies = parsed.discrepancies.map((d) =>
+      d.evidenceCheck?.status === "matched" && d.evidenceCheck.lines.some((l) => covered.has(l))
+        ? { ...d, coveredByInsurance: true }
+        : d,
+    );
+  }
+  const result = finalizeAudit(parsed, today, input.language);
   return checked ? { ...result, insurance: checked } : result;
 }
