@@ -1,0 +1,543 @@
+{
+ "_about": "Held-out answer key, written 2 December 2026 after pipeline work stopped and committed before any run. bills: a counted audit flag catches an issue when it has one of the issue's categories and its item + evidence text cites one of the issue's lines (by printed line number, by a code that appears once on the bill, or by 60% of the line's description words). pairs: an issue is caught when any counted audit flag or insurance finding cites one of its bill lines; category is ignored. expectedHoldBack: what the bill asks for that the EOB says the patient does not owe (bill balance minus EOB patient share on each issue line; the whole balance when the line is not on the EOB). Anything counted that matches no issue is a false positive.",
+ "bills": {
+  "h01-er-laceration-ky": {
+   "region": "Kentucky",
+   "scenario": "Adult ER, 3 cm forearm cut, home in 55 minutes",
+   "lines": [
+    {
+     "id": "001",
+     "code": "99285",
+     "desc": "ER VISIT HIGH SEVERITY LEVEL 5"
+    },
+    {
+     "id": "002",
+     "code": "12002",
+     "desc": "SIMPLE REPAIR WOUND 2.6-7.5 CM"
+    },
+    {
+     "id": "003",
+     "code": "J2001",
+     "desc": "LIDOCAINE HCL INJ 10 MG"
+    },
+    {
+     "id": "004",
+     "code": "SUPPLY",
+     "desc": "SUTURE TRAY DISPOSABLE"
+    },
+    {
+     "id": "005",
+     "code": "SUPPLY",
+     "desc": "STERILE DRAPE FENESTRATED"
+    },
+    {
+     "id": "006",
+     "code": "90715",
+     "desc": "TDAP VACCINE"
+    },
+    {
+     "id": "007",
+     "code": "90471",
+     "desc": "IMMUNIZATION ADMINISTRATION"
+    }
+   ],
+   "issues": [
+    {
+     "id": "H01-U",
+     "category": [
+      "Upcoding"
+     ],
+     "lines": [
+      "001"
+     ]
+    },
+    {
+     "id": "H01-B",
+     "category": [
+      "Unbundled Supply Fee"
+     ],
+     "lines": [
+      "004",
+      "005"
+     ]
+    }
+   ]
+  },
+  "h02-colonoscopy-ma": {
+   "region": "Massachusetts",
+   "scenario": "Outpatient screening colonoscopy, one session",
+   "lines": [
+    {
+     "id": "1",
+     "code": "45378",
+     "desc": "COLONOSCOPY DIAGNOSTIC"
+    },
+    {
+     "id": "2",
+     "code": "0750",
+     "desc": "GI PROCEDURE ROOM"
+    },
+    {
+     "id": "3",
+     "code": "0750",
+     "desc": "GI PROCEDURE ROOM"
+    },
+    {
+     "id": "4",
+     "code": "99152",
+     "desc": "MODERATE SEDATION FIRST 15 MIN"
+    },
+    {
+     "id": "5",
+     "code": "99153",
+     "desc": "MODERATE SEDATION EACH ADDL 15 MIN"
+    },
+    {
+     "id": "6",
+     "code": "SUPPLY",
+     "desc": "ENDOSCOPY SUPPLY TRAY"
+    },
+    {
+     "id": "7",
+     "code": "0710",
+     "desc": "RECOVERY ROOM PER HOUR"
+    }
+   ],
+   "issues": [
+    {
+     "id": "H02-D",
+     "category": [
+      "Duplicate Billing"
+     ],
+     "lines": [
+      "2",
+      "3"
+     ]
+    },
+    {
+     "id": "H02-B",
+     "category": [
+      "Unbundled Supply Fee"
+     ],
+     "lines": [
+      "6"
+     ]
+    }
+   ]
+  },
+  "h03-clean-urgentcare-nm": {
+   "region": "New Mexico",
+   "scenario": "Urgent care, urinary symptoms, correctly billed",
+   "lines": [
+    {
+     "id": "001",
+     "code": "99203",
+     "desc": "OFFICE/OUTPT NEW PT LEVEL 3"
+    },
+    {
+     "id": "002",
+     "code": "81003",
+     "desc": "URINALYSIS AUTOMATED W/O MICROSCOPY"
+    },
+    {
+     "id": "003",
+     "code": "87086",
+     "desc": "URINE CULTURE COLONY COUNT"
+    }
+   ],
+   "issues": []
+  },
+  "h04-ct-abdomen-mo": {
+   "region": "Missouri",
+   "scenario": "Outpatient CT abdomen with contrast, one scan",
+   "lines": [
+    {
+     "id": "001",
+     "code": "74177",
+     "desc": "CT ABD & PELVIS WITH CONTRAST"
+    },
+    {
+     "id": "002",
+     "code": "74176",
+     "desc": "CT ABD & PELVIS WITHOUT CONTRAST"
+    },
+    {
+     "id": "003",
+     "code": "Q9967",
+     "desc": "LOW OSMOLAR CONTRAST 100 ML"
+    },
+    {
+     "id": "004",
+     "code": "Q9967",
+     "desc": "LOW OSMOLAR CONTRAST 100 ML"
+    },
+    {
+     "id": "005",
+     "code": "96374",
+     "desc": "IV PUSH SINGLE DRUG"
+    }
+   ],
+   "issues": [
+    {
+     "id": "H04-D-CT",
+     "category": [
+      "Duplicate Billing"
+     ],
+     "lines": [
+      "001",
+      "002"
+     ]
+    },
+    {
+     "id": "H04-D-CONTRAST",
+     "category": [
+      "Duplicate Billing"
+     ],
+     "lines": [
+      "003",
+      "004"
+     ]
+    }
+   ]
+  },
+  "h05-labs-dated-ok": {
+   "region": "Oklahoma",
+   "scenario": "Outpatient blood work, one draw",
+   "lines": [
+    {
+     "id": "R1",
+     "code": "80048",
+     "desc": "BASIC METABOLIC PANEL"
+    },
+    {
+     "id": "R2",
+     "code": "82947",
+     "desc": "GLUCOSE QUANTITATIVE BLOOD"
+    },
+    {
+     "id": "R3",
+     "code": "82565",
+     "desc": "CREATININE BLOOD"
+    },
+    {
+     "id": "R4",
+     "code": "85025",
+     "desc": "CBC W/ AUTO DIFFERENTIAL"
+    },
+    {
+     "id": "R5",
+     "code": "36415",
+     "desc": "ROUTINE VENIPUNCTURE"
+    },
+    {
+     "id": "R6",
+     "code": "36415",
+     "desc": "ROUTINE VENIPUNCTURE"
+    }
+   ],
+   "issues": [
+    {
+     "id": "H05-D-VENI",
+     "category": [
+      "Duplicate Billing",
+      "Unbundled Supply Fee"
+     ],
+     "lines": [
+      "R5",
+      "R6"
+     ]
+    },
+    {
+     "id": "H05-D-PANEL",
+     "category": [
+      "Duplicate Billing",
+      "Unbundled Supply Fee"
+     ],
+     "lines": [
+      "R2",
+      "R3"
+     ]
+    }
+   ]
+  },
+  "h06-pt-units-mt": {
+   "region": "Montana",
+   "scenario": "Physical therapy follow-up, 30-minute session",
+   "lines": [
+    {
+     "id": "1",
+     "code": "97110",
+     "desc": "THERAPEUTIC EXERCISE EA 15 MIN"
+    },
+    {
+     "id": "2",
+     "code": "97140",
+     "desc": "MANUAL THERAPY EA 15 MIN"
+    },
+    {
+     "id": "3",
+     "code": "97010",
+     "desc": "HOT/COLD PACK"
+    }
+   ],
+   "issues": [
+    {
+     "id": "H06-U-UNITS",
+     "category": [
+      "Upcoding"
+     ],
+     "lines": [
+      "1",
+      "2"
+     ]
+    }
+   ]
+  },
+  "h07-clean-office-me": {
+   "region": "Maine",
+   "scenario": "Established-patient visit with flu shot, correctly billed",
+   "lines": [
+    {
+     "id": "1",
+     "code": "99213",
+     "desc": "OFFICE/OUTPT EST PT LEVEL 3"
+    },
+    {
+     "id": "2",
+     "code": "90686",
+     "desc": "FLU VACCINE QUADRIVALENT PF"
+    },
+    {
+     "id": "3",
+     "code": "90471",
+     "desc": "IMMUNIZATION ADMINISTRATION"
+    }
+   ],
+   "issues": []
+  },
+  "h08-observation-nv": {
+   "region": "Nevada",
+   "scenario": "One-night observation stay, dehydration",
+   "lines": [
+    {
+     "id": "001",
+     "code": "G0378",
+     "desc": "HOSPITAL OBSERVATION PER HR x18"
+    },
+    {
+     "id": "002",
+     "code": "96360",
+     "desc": "IV HYDRATION INITIAL HOUR"
+    },
+    {
+     "id": "003",
+     "code": "96361",
+     "desc": "IV HYDRATION EACH ADDL HOUR x2"
+    },
+    {
+     "id": "004",
+     "code": "J2405",
+     "desc": "ONDANSETRON INJ 1 MG x4 03/02 21:10"
+    },
+    {
+     "id": "005",
+     "code": "J2405",
+     "desc": "ONDANSETRON INJ 1 MG x4 03/02 21:10"
+    },
+    {
+     "id": "006",
+     "code": "SUPPLY",
+     "desc": "ADMISSION KIT"
+    },
+    {
+     "id": "007",
+     "code": "SUPPLY",
+     "desc": "PATIENT CARE KIT"
+    },
+    {
+     "id": "008",
+     "code": "80053",
+     "desc": "COMPREHENSIVE METABOLIC PANEL"
+    }
+   ],
+   "issues": [
+    {
+     "id": "H08-D",
+     "category": [
+      "Duplicate Billing"
+     ],
+     "lines": [
+      "004",
+      "005"
+     ]
+    },
+    {
+     "id": "H08-B",
+     "category": [
+      "Unbundled Supply Fee"
+     ],
+     "lines": [
+      "006",
+      "007"
+     ]
+    }
+   ]
+  }
+ },
+ "pairs": {
+  "he01-allergy-ks": {
+   "region": "Kansas",
+   "scenario": "Allergy testing; negotiated discount billed to the patient",
+   "lines": [
+    {
+     "id": "001",
+     "code": "95004",
+     "desc": "PERCUTANEOUS ALLERGY TESTS x40"
+    },
+    {
+     "id": "002",
+     "code": "99204",
+     "desc": "OFFICE/OUTPT NEW PT LEVEL 4"
+    }
+   ],
+   "issues": [
+    {
+     "id": "HE01-ADJ",
+     "kinds": [
+      "above-patient-responsibility"
+     ],
+     "billLines": [
+      "001"
+     ],
+     "note": "bill asks 612.00, EOB says 54.00"
+    }
+   ],
+   "expectedHoldBack": 558.0
+  },
+  "he02-clean-copay-ut": {
+   "region": "Utah",
+   "scenario": "Specialist visit; the copay is genuinely owed",
+   "lines": [
+    {
+     "id": "001",
+     "code": "99214",
+     "desc": "OFFICE/OUTPT EST PT LEVEL 4"
+    },
+    {
+     "id": "002",
+     "code": "93000",
+     "desc": "ELECTROCARDIOGRAM COMPLETE"
+    }
+   ],
+   "issues": [],
+   "expectedHoldBack": 0.0
+  },
+  "he03-bundled-tray-sc": {
+   "region": "South Carolina",
+   "scenario": "Office procedure; a bundled supply tray billed to the patient",
+   "lines": [
+    {
+     "id": "001",
+     "code": "11402",
+     "desc": "EXCISION BENIGN LESION 1.1-2.0 CM"
+    },
+    {
+     "id": "002",
+     "code": "A4550",
+     "desc": "SURGICAL TRAY"
+    },
+    {
+     "id": "003",
+     "code": "88305",
+     "desc": "PATHOLOGY TISSUE EXAM LEVEL IV"
+    }
+   ],
+   "issues": [
+    {
+     "id": "HE03-CO97",
+     "kinds": [
+      "denied-provider-liability",
+      "above-patient-responsibility"
+     ],
+     "billLines": [
+      "002"
+     ],
+     "note": "tray denied CO-97, owes 0, billed 85.00"
+    }
+   ],
+   "expectedHoldBack": 85.0
+  },
+  "he04-nsa-radiology-la": {
+   "region": "Louisiana",
+   "scenario": "Out-of-network radiologist read a scan at an in-network ER",
+   "lines": [
+    {
+     "id": "001",
+     "code": "70450",
+     "desc": "CT HEAD W/O CONTRAST INTERPRETATION"
+    }
+   ],
+   "issues": [
+    {
+     "id": "HE04-NSA",
+     "kinds": [
+      "surprise-bill",
+      "above-patient-responsibility"
+     ],
+     "billLines": [
+      "001"
+     ],
+     "note": "NSA: owes 24.00, billed 544.00"
+    }
+   ],
+   "expectedHoldBack": 520.0
+  },
+  "he05-deductible-plus-iowa": {
+   "region": "Iowa",
+   "scenario": "High-deductible plan; deductible owed, one line never sent to insurance",
+   "lines": [
+    {
+     "id": "001",
+     "code": "99203",
+     "desc": "OFFICE/OUTPT NEW PT LEVEL 3"
+    },
+    {
+     "id": "002",
+     "code": "73610",
+     "desc": "XR ANKLE 3 VIEWS"
+    },
+    {
+     "id": "003",
+     "code": "L4361",
+     "desc": "WALKING BOOT PNEUMATIC"
+    }
+   ],
+   "issues": [
+    {
+     "id": "HE05-NOTEOB",
+     "kinds": [
+      "not-on-eob"
+     ],
+     "billLines": [
+      "003"
+     ],
+     "note": "walking boot not on the EOB; billed in full"
+    }
+   ],
+   "expectedHoldBack": 265.0
+  },
+  "he06-clean-coins-nh": {
+   "region": "New Hampshire",
+   "scenario": "Imaging with coinsurance; every line matches the EOB",
+   "lines": [
+    {
+     "id": "001",
+     "code": "76700",
+     "desc": "US ABDOMEN COMPLETE"
+    }
+   ],
+   "issues": [],
+   "expectedHoldBack": 0.0
+  }
+ }
+}

@@ -1,0 +1,14 @@
+KEYSTONE ALLIANCE HEALTH
+EXPLANATION OF BENEFITS - THIS IS NOT A BILL
+MEMBER: [MASKED]   CLAIM: [MASKED]
+PROVIDER: CRESCENT CITY RADIOLOGY GROUP   NETWORK STATUS: OUT-OF-NETWORK
+SERVICE DATE: 07/30/2026
+
+#   PROC    SERVICE                      PROVIDER CHARGES  NEGOTIATED  PATIENT RESP  PLAN PAYS  CODES
+1   70450   CT HEAD READING                        640.00      120.00         24.00      96.00  NSA-1 PR-2
+
+YOUR TOTAL RESPONSIBILITY: 24.00
+
+WHAT THE CODES MEAN
+PR-2 - Coinsurance. You are responsible for this amount.
+NSA-1 - Protected under the federal No Surprises Act. Your share is based on in-network rates and the provider may not bill you more than the amount shown.

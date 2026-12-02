@@ -1,0 +1,16 @@
+KEYSTONE ALLIANCE HEALTH
+EXPLANATION OF BENEFITS - THIS IS NOT A BILL
+MEMBER: [MASKED]   CLAIM: [MASKED]
+PROVIDER: PRAIRIE ALLERGY & ASTHMA   NETWORK STATUS: IN-NETWORK
+SERVICE DATE: 04/28/2026
+
+#   PROC    SERVICE                      PROVIDER CHARGES  NEGOTIATED  PATIENT RESP  PLAN PAYS  CODES
+1   95004   ALLERGY TESTS                          880.00      270.00         54.00     216.00  CO-45 PR-2
+2   99204   NEW PATIENT VISIT                      330.00      202.00         50.00     152.00  CO-45 PR-3
+
+YOUR TOTAL RESPONSIBILITY: 104.00
+
+WHAT THE CODES MEAN
+PR-2 - Coinsurance. You are responsible for this amount.
+PR-3 - Copay. You are responsible for this amount.
+CO-45 - Charges exceed the negotiated rate. The provider has agreed not to bill you for the difference.

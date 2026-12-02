@@ -1,0 +1,15 @@
+KEYSTONE ALLIANCE HEALTH
+EXPLANATION OF BENEFITS - THIS IS NOT A BILL
+MEMBER: [MASKED]   CLAIM: [MASKED]
+PROVIDER: HAWKEYE SPORTS MEDICINE   NETWORK STATUS: IN-NETWORK
+SERVICE DATE: 09/16/2026
+
+#   PROC    SERVICE                      PROVIDER CHARGES  NEGOTIATED  PATIENT RESP  PLAN PAYS  CODES
+1   99203   NEW PATIENT VISIT                      255.00      154.00        154.00       0.00  CO-45 PR-1
+2   73610   ANKLE X-RAY                            190.00       78.00         78.00       0.00  CO-45 PR-1
+
+YOUR TOTAL RESPONSIBILITY: 232.00
+
+WHAT THE CODES MEAN
+PR-1 - Deductible. You are responsible for this amount.
+CO-45 - Charges exceed the negotiated rate. The provider has agreed not to bill you for the difference.

@@ -1,0 +1,15 @@
+KEYSTONE ALLIANCE HEALTH
+EXPLANATION OF BENEFITS - THIS IS NOT A BILL
+MEMBER: [MASKED]   CLAIM: [MASKED]
+PROVIDER: WASATCH CARDIOLOGY   NETWORK STATUS: IN-NETWORK
+SERVICE DATE: 08/05/2026
+
+#   PROC    SERVICE                      PROVIDER CHARGES  NEGOTIATED  PATIENT RESP  PLAN PAYS  CODES
+1   99214   OFFICE VISIT                           290.00      180.00         40.00     140.00  CO-45 PR-3
+2   93000   ECG                                     95.00       38.00          0.00      38.00  CO-45
+
+YOUR TOTAL RESPONSIBILITY: 40.00
+
+WHAT THE CODES MEAN
+PR-3 - Copay. You are responsible for this amount.
+CO-45 - Charges exceed the negotiated rate. The provider has agreed not to bill you for the difference.

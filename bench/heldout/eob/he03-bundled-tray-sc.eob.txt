@@ -1,0 +1,17 @@
+KEYSTONE ALLIANCE HEALTH
+EXPLANATION OF BENEFITS - THIS IS NOT A BILL
+MEMBER: [MASKED]   CLAIM: [MASKED]
+PROVIDER: LOWCOUNTRY DERMATOLOGY & SURGERY   NETWORK STATUS: IN-NETWORK
+SERVICE DATE: 02/09/2026
+
+#   PROC    SERVICE                      PROVIDER CHARGES  NEGOTIATED  PATIENT RESP  PLAN PAYS  CODES
+1   11402   LESION EXCISION                        520.00      220.00         44.00     176.00  CO-45 PR-2
+2   A4550   SURGICAL TRAY                           85.00        0.00          0.00       0.00  CO-97
+3   88305   PATHOLOGY                              210.00       90.00         18.00      72.00  CO-45 PR-2
+
+YOUR TOTAL RESPONSIBILITY: 62.00
+
+WHAT THE CODES MEAN
+PR-2 - Coinsurance. You are responsible for this amount.
+CO-45 - Charges exceed the negotiated rate. The provider has agreed not to bill you for the difference.
+CO-97 - This service is included in the payment for another service on this claim. The provider may not bill you for it.
