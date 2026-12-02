@@ -84,6 +84,35 @@ npm test   # 22 unit tests: ledger, evidence check, EOB parser, pairing, finding
 
 ---
 
+## 🩺 Evaluation (AI for Medicine, December 2026)
+
+MediAudit AI is prior work, entered as it runs today. The one thing added for AI for Medicine is a **held-out evaluation** on the `heldout-eval` branch: 8 new bills and 6 new bill + EOB pairs in layouts the pipeline never saw, written on 2 December 2026 after the audit code froze, with the answer key committed before the scorer and before any run.
+
+**Metric.** Recall of seeded billing issues, false positives (including on deliberately clean documents), and whether the patient is told the exact dollar amount they can hold back, each with a Wilson 95% interval. **Method.** Old pipeline against new, three runs each on the same build. Full protocol, raw runs and failures: [bench/heldout/RESULTS.md](./bench/heldout/RESULTS.md).
+
+| | Old pipeline | New pipeline |
+| :--- | :--- | :--- |
+| Bill issues caught | 33/33 | 31/33 |
+| Insurance issues caught | 12/12 | 12/12 |
+| False alarms on clean documents | 0 | 0 |
+| Exact hold-back amount | 13/18 (72%) | 18/18 (100%) |
+
+The new pipeline's two misses are real: once the evidence check threw out a true duplicate when the model cited only one of its two rows, and once a correct finding got the wrong label.
+
+**Reproduce the evaluation**
+```bash
+cp .env.example .env.local     # add GEMINI_API_KEY
+npm install && npm run dev     # terminal 1
+node bench/run.mjs --set heldout --runs 3 --out bench/heldout/my-runs   # terminal 2
+node bench/summarize.mjs bench/heldout/my-runs
+```
+
+**Attribution.** Audits run on Google's Gemini (`gemini-3-flash-preview`) through `@google/genai`. Built with Next.js, React and lucide-react icons; fonts are Fraunces, Hanken Grotesk and IBM Plex Mono. Every bill, EOB and benchmark document is synthetic. The demo film's narration is a synthetic voice made with Kokoro TTS.
+
+**AI tools used to build this.** The SLAY HACKS and AI for Medicine updates, including the benchmark, were written with an AI coding assistant (Claude), reviewed and run by the author.
+
+---
+
 ## 🗂️ Project Architecture
 
 | File Path | Role |
