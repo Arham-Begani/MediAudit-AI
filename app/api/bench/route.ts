@@ -5,6 +5,8 @@
 //   GET /api/bench?pairs=all|01,02&mode=evidence|baseline                bill + EOB pairs, scores only
 //     evidence: the bill with its EOB added (the app). baseline: the old pipeline with the
 //     bill and the EOB pasted together as one document, which is all a patient could do before.
+//   GET /api/bench?set=heldout&bills=all|h01,h02&mode=...                held-out bills (bench/heldout/)
+//   GET /api/bench?set=heldout&pairs=all|he01&mode=...                   held-out bill + EOB pairs
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { NextResponse } from "next/server";
@@ -14,6 +16,8 @@ import { AuditError, runAudit, type AuditMode } from "@/lib/run-audit";
 import key from "@/lib/bench-answer-key.json";
 import eobKey from "@/bench/eob-answer-key.json";
 import { scoreEobPair } from "@/lib/bench-eob-score";
+import heldKey from "@/bench/heldout/heldout-key.json";
+import { scoreHeldoutBill, scoreHeldoutPair } from "@/lib/bench-heldout-score";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
@@ -34,6 +38,46 @@ export async function GET(req: Request) {
   const mode = (url.searchParams.get("mode") === "baseline" ? "baseline" : "evidence") as AuditMode;
   const apiKey = getGeminiKey();
   if (!apiKey) return NextResponse.json({ error: "No GEMINI_API_KEY on this deployment." }, { status: 503 });
+
+  if (url.searchParams.get("set") === "heldout") {
+    const dir = path.join(process.cwd(), "bench", "heldout");
+    const pick = (ids: string[], want: string) =>
+      ids.filter((id) => want === "all" || want.split(",").some((n) => id.startsWith(`${n}-`)));
+    const full = Boolean(url.searchParams.get("full"));
+    const started = Date.now();
+    const run = (input: Parameters<typeof runAudit>[1]) => runAudit(apiKey, input, mode);
+    const fail = (id: string, err: unknown) => ({ id, error: err instanceof AuditError ? err.message : mapGeminiError(err).message });
+    if (url.searchParams.get("pairs")) {
+      const pairs = heldKey.pairs as Record<string, { region: string }>;
+      const rows = await Promise.all(
+        pick(Object.keys(pairs), url.searchParams.get("pairs") as string).map(async (id) => {
+          const bill = await readFile(path.join(dir, "eob", `${id}.bill.txt`), "utf8");
+          const eob = await readFile(path.join(dir, "eob", `${id}.eob.txt`), "utf8");
+          const base = { region: pairs[id].region, language: "en" as const, readingLevel: "standard" as const, household: null };
+          try {
+            const result = await run(mode === "baseline" ? { ...base, ocrText: `${bill}\n\n${eob}` } : { ...base, ocrText: bill, eobText: eob });
+            return full ? { ...scoreHeldoutPair(id, result), result } : scoreHeldoutPair(id, result);
+          } catch (err) {
+            return fail(id, err);
+          }
+        }),
+      );
+      return NextResponse.json({ set: "heldout", mode, ms: Date.now() - started, rows });
+    }
+    const bills = heldKey.bills as Record<string, { region: string }>;
+    const rows = await Promise.all(
+      pick(Object.keys(bills), url.searchParams.get("bills") ?? "all").map(async (id) => {
+        const text = await readFile(path.join(dir, "bills", `${id}.txt`), "utf8");
+        try {
+          const result = await run({ region: bills[id].region, ocrText: text, language: "en", readingLevel: "standard", household: null });
+          return full ? { ...scoreHeldoutBill(id, result), result } : scoreHeldoutBill(id, result);
+        } catch (err) {
+          return fail(id, err);
+        }
+      }),
+    );
+    return NextResponse.json({ set: "heldout", mode, ms: Date.now() - started, rows });
+  }
 
   if (url.searchParams.get("pairs")) {
     const want = url.searchParams.get("pairs") as string;
